@@ -1,0 +1,46 @@
+services:
+  quotarr:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile
+    image: quotarr:latest
+    ports:
+      - "8080:8080"
+    environment:
+      SESSION_KEY: ${SESSION_KEY:-${SESSION_SECRET:-}}
+      SESSION_KEY_FILE: ${SESSION_KEY_FILE:-}
+      ENCRYPTION_KEY: ${ENCRYPTION_KEY:-}
+      ENCRYPTION_KEY_FILE: ${ENCRYPTION_KEY_FILE:-}
+      AUTH_MODE: ${AUTH_MODE:-local}
+      ADMIN_USERNAME: ${ADMIN_USERNAME:-admin}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:-}
+      DB_CLIENT: ${DB_CLIENT:-sqlite}
+      DATABASE_URL: ${DATABASE_URL:-}
+      PG_HOST: ${PG_HOST:-}
+      PG_USER: ${PG_USER:-}
+      PG_DATABASE: ${PG_DATABASE:-}
+      PG_PASSWORD: ${PG_PASSWORD:-}
+      PG_PASSWORD_FILE: ${PG_PASSWORD_FILE:-}
+      OIDC_CLIENT_ID_FILE: ${OIDC_CLIENT_ID_FILE:-}
+      OIDC_CLIENT_SECRET_FILE: ${OIDC_CLIENT_SECRET_FILE:-}
+      PUBLIC_URL: ${PUBLIC_URL:-http://localhost:8080}
+      POLL_INTERVAL_SECONDS: ${POLL_INTERVAL_SECONDS:-900}
+      REFRESH_COOLDOWN_SECONDS: ${REFRESH_COOLDOWN_SECONDS:-60}
+    volumes:
+      - quotarr-data:/data
+    restart: unless-stopped
+
+  postgres:
+    image: postgres:17-alpine
+    profiles: ["pg"]
+    environment:
+      POSTGRES_USER: quotarr
+      POSTGRES_PASSWORD: quotarr
+      POSTGRES_DB: quotarr
+    volumes:
+      - quotarr-pg:/var/lib/postgresql/data
+    restart: unless-stopped
+
+volumes:
+  quotarr-data:
+  quotarr-pg:
